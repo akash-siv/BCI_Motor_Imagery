@@ -1,0 +1,244 @@
+<svg width="100%" viewBox="0 0 760 940" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>BCI Motor Imagery — End-to-End Data Platform Architecture</title>
+
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5"
+          markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <!-- Cylinder clip for Kafka drums -->
+  <clipPath id="cyl-clip">
+    <rect x="0" y="0" width="160" height="54"/>
+  </clipPath>
+</defs>
+
+<!-- ── Canvas background ──────────────────────────────────────────────────── -->
+<rect width="760" height="940" rx="12" fill="#141412"/>
+
+<!-- ── Layer labels (left margin) ───────────────────────────────────────── -->
+<text transform="rotate(-90,22,95)"  x="22" y="95"  text-anchor="middle" fill="#4a4840" font-size="10" font-family="system-ui,sans-serif" letter-spacing="2">INGEST</text>
+<text transform="rotate(-90,22,255)" x="22" y="255" text-anchor="middle" fill="#4a4840" font-size="10" font-family="system-ui,sans-serif" letter-spacing="2">PROCESS</text>
+<text transform="rotate(-90,22,465)" x="22" y="465" text-anchor="middle" fill="#4a4840" font-size="10" font-family="system-ui,sans-serif" letter-spacing="2">INFER</text>
+<text transform="rotate(-90,22,665)" x="22" y="665" text-anchor="middle" fill="#4a4840" font-size="10" font-family="system-ui,sans-serif" letter-spacing="2">STORE</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 1 — EEG SIMULATOR + Kafka eeg-raw-stream                         -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- EEG Simulator -->
+<rect x="50" y="30" width="220" height="80" rx="8" fill="#132d1a" stroke="#2d9e57" stroke-width="1"/>
+<text x="160" y="56" text-anchor="middle" fill="#6fcf8a" font-size="13" font-weight="600" font-family="system-ui,sans-serif">EEG Simulator</text>
+<text x="160" y="73" text-anchor="middle" fill="#3d8c56" font-size="11" font-family="system-ui,sans-serif">eeg_kafka_producer.py</text>
+<text x="160" y="90" text-anchor="middle" fill="#3d8c56" font-size="11" font-family="system-ui,sans-serif">64 channels · 1000 samples · 250 Hz</text>
+
+<!-- Arrow EEG Sim → K1 -->
+<line x1="270" y1="70" x2="368" y2="70" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="319" y="63" text-anchor="middle" fill="#888" font-size="10" font-family="system-ui,sans-serif">JSON</text>
+
+<!-- Kafka topic: eeg-raw-stream (drum shape) -->
+<g transform="translate(370,44)">
+  <rect x="0" y="8" width="160" height="46" rx="4" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="8"  rx="80" ry="10" fill="#5c2210" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="54" rx="80" ry="10" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <text x="80" y="27" text-anchor="middle" fill="#f09a6e" font-size="12" font-weight="600" font-family="system-ui,sans-serif">Kafka</text>
+  <text x="80" y="43" text-anchor="middle" fill="#c94019" font-size="10" font-family="system-ui,sans-serif">eeg-raw-stream</text>
+</g>
+
+<!-- Kafka right-side badge: "replays / retention 7 d" -->
+<rect x="544" y="52" width="166" height="36" rx="6" fill="#2a2a28" stroke="#555" stroke-width="1"/>
+<text x="627" y="67" text-anchor="middle" fill="#aaa" font-size="11" font-family="system-ui,sans-serif">Kafka KRaft · no Zookeeper</text>
+<text x="627" y="81" text-anchor="middle" fill="#777" font-size="10" font-family="system-ui,sans-serif">7-day retention · replay</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  VERTICAL ARROW: K1 → Spark                                            -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<line x1="450" y1="110" x2="450" y2="148" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="465" y="134" fill="#888" font-size="10" font-family="system-ui,sans-serif">readStream</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 2 — SPARK STRUCTURED STREAMING                                    -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Outer container -->
+<rect x="50" y="150" width="660" height="155" rx="10" fill="#221d5a" stroke="#6e69c4" stroke-width="1"/>
+<text x="380" y="172" text-anchor="middle" fill="#bbb8f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Spark Structured Streaming  ·  eeg_streaming.py  ·  trigger 4 s</text>
+
+<!-- Step 1 -->
+<rect x="68" y="185" width="138" height="100" rx="6" fill="#2d277a" stroke="#6e69c4" stroke-width="0.75"/>
+<text x="137" y="204" text-anchor="middle" fill="#bbb8f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">1. Parse</text>
+<text x="137" y="221" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">from_json(RAW_SCHEMA)</text>
+<text x="137" y="237" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">quality_score ≥ 0.75</text>
+<text x="137" y="253" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">watermark 10 s</text>
+<text x="137" y="269" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">→ DataFrame</text>
+
+<line x1="206" y1="235" x2="222" y2="235" stroke="#7a76d0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- Step 2 -->
+<rect x="222" y="185" width="138" height="100" rx="6" fill="#2d277a" stroke="#6e69c4" stroke-width="0.75"/>
+<text x="291" y="204" text-anchor="middle" fill="#bbb8f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">2. Filter</text>
+<text x="291" y="221" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">bandpass_udf 8–30 Hz</text>
+<text x="291" y="237" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">notch_udf 50 Hz</text>
+<text x="291" y="253" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">highpass_udf 1 Hz</text>
+<text x="291" y="269" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">pandas_udf / SciPy</text>
+
+<line x1="360" y1="235" x2="376" y2="235" stroke="#7a76d0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- Step 3 -->
+<rect x="376" y="185" width="138" height="100" rx="6" fill="#2d277a" stroke="#6e69c4" stroke-width="0.75"/>
+<text x="445" y="204" text-anchor="middle" fill="#bbb8f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">3. Features</text>
+<text x="445" y="221" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">psd_udf (Welch)</text>
+<text x="445" y="237" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">band_power_udf</text>
+<text x="445" y="253" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">theta/alpha/beta</text>
+<text x="445" y="269" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">→ processed epoch</text>
+
+<line x1="514" y1="235" x2="530" y2="235" stroke="#7a76d0" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- Step 4 -->
+<rect x="530" y="185" width="162" height="100" rx="6" fill="#2d277a" stroke="#6e69c4" stroke-width="0.75"/>
+<text x="611" y="204" text-anchor="middle" fill="#bbb8f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">4. Publish</text>
+<text x="611" y="221" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">to_json(struct(*))</text>
+<text x="611" y="237" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">key = session_id</text>
+<text x="611" y="253" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">writeStream → Kafka</text>
+<text x="611" y="269" text-anchor="middle" fill="#8e89dc" font-size="10" font-family="system-ui,sans-serif">checkpoint: S3</text>
+
+<!-- VERTICAL ARROW: Spark → K2 -->
+<line x1="450" y1="305" x2="450" y2="343" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="468" y="329" fill="#888" font-size="10" font-family="system-ui,sans-serif">writeStream</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 3 — Kafka eeg-processed-stream                                    -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<g transform="translate(370,347)">
+  <rect x="0" y="8" width="160" height="46" rx="4" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="8"  rx="80" ry="10" fill="#5c2210" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="54" rx="80" ry="10" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <text x="80" y="27" text-anchor="middle" fill="#f09a6e" font-size="12" font-weight="600" font-family="system-ui,sans-serif">Kafka</text>
+  <text x="80" y="43" text-anchor="middle" fill="#c94019" font-size="10" font-family="system-ui,sans-serif">eeg-processed-stream</text>
+</g>
+
+<!-- VERTICAL ARROW: K2 → Inference -->
+<line x1="450" y1="410" x2="450" y2="448" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="468" y="434" fill="#888" font-size="10" font-family="system-ui,sans-serif">readStream</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 4 — EEGNET INFERENCE CONSUMER                                     -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Outer container -->
+<rect x="50" y="450" width="660" height="120" rx="10" fill="#0e2a4a" stroke="#4a9ed4" stroke-width="1"/>
+<text x="380" y="471" text-anchor="middle" fill="#a0cce8" font-size="13" font-weight="600" font-family="system-ui,sans-serif">EEGNet Inference Consumer  ·  eeg_inference_consumer.py  ·  trigger 4 s</text>
+
+<!-- Inference box -->
+<rect x="68" y="484" width="280" height="72" rx="6" fill="#0f3560" stroke="#4a9ed4" stroke-width="0.75"/>
+<text x="208" y="503" text-anchor="middle" fill="#a0cce8" font-size="12" font-weight="500" font-family="system-ui,sans-serif">EEGNet  (TensorFlow / Keras)</text>
+<text x="208" y="519" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">Temporal Conv → Depthwise Spatial Conv → Separable Conv</text>
+<text x="208" y="535" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">predicted_label: T1 / T2   ·   confidence: 0.0 – 1.0</text>
+<text x="208" y="551" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">inference_udf  (pandas_udf, lru_cache per executor)</text>
+
+<!-- MLflow registry box -->
+<rect x="390" y="484" width="302" height="72" rx="6" fill="#0f3560" stroke="#4a9ed4" stroke-width="0.75"/>
+<text x="541" y="503" text-anchor="middle" fill="#a0cce8" font-size="12" font-weight="500" font-family="system-ui,sans-serif">MLflow Model Registry</text>
+<text x="541" y="519" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">Databricks Unity Catalog</text>
+<text x="541" y="535" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">models:/EEGNet/Production</text>
+<text x="541" y="551" text-anchor="middle" fill="#5a9ec4" font-size="10" font-family="system-ui,sans-serif">Optuna HPO · 60 trials · GroupKFold CV</text>
+
+<!-- Dashed arrow MLflow → Inference -->
+<line x1="390" y1="520" x2="352" y2="520" stroke="#4a9ed4" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+<text x="371" y="513" text-anchor="middle" fill="#4a7ea0" font-size="9" font-family="system-ui,sans-serif">load model</text>
+
+<!-- VERTICAL ARROW: Inference → K3 -->
+<line x1="450" y1="570" x2="450" y2="608" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="468" y="594" fill="#888" font-size="10" font-family="system-ui,sans-serif">writeStream</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 5 — Kafka eeg-inferred-stream                                     -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<g transform="translate(370,612)">
+  <rect x="0" y="8" width="160" height="46" rx="4" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="8"  rx="80" ry="10" fill="#5c2210" stroke="#c94019" stroke-width="1"/>
+  <ellipse cx="80" cy="54" rx="80" ry="10" fill="#4a1a0a" stroke="#c94019" stroke-width="1"/>
+  <text x="80" y="27" text-anchor="middle" fill="#f09a6e" font-size="12" font-weight="600" font-family="system-ui,sans-serif">Kafka</text>
+  <text x="80" y="43" text-anchor="middle" fill="#c94019" font-size="10" font-family="system-ui,sans-serif">eeg-inferred-stream</text>
+</g>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  DASHED ARROWS: Kafka topics → Airflow batch reads (left margin)       -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- K1 (y=70) → Bronze Airflow (y≈760 center) via left edge -->
+<path d="M370,70 L310,70 L310,765 L365,765" stroke="#555" stroke-width="1.2" stroke-dasharray="5,3" fill="none" marker-end="url(#arr)"/>
+<text x="297" y="415" transform="rotate(-90,297,415)" text-anchor="middle" fill="#555" font-size="9" font-family="system-ui,sans-serif">batch read · past 1 h</text>
+
+<!-- K2 (y=370) → Silver Airflow (y≈760) via left edge at x=290 -->
+<path d="M370,370 L285,370 L285,785 L365,785" stroke="#555" stroke-width="1.2" stroke-dasharray="5,3" fill="none" marker-end="url(#arr)"/>
+
+<!-- K3 (y=635) → Gold Airflow (y≈760) via short path -->
+<path d="M450,675 L450,720" stroke="#555" stroke-width="1.2" stroke-dasharray="5,3" fill="none" marker-end="url(#arr)"/>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 6 — AIRFLOW MEDALLION PIPELINE                                    -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Airflow outer container -->
+<rect x="50" y="720" width="660" height="105" rx="10" fill="#0a2a40" stroke="#0072ce" stroke-width="1"/>
+<text x="380" y="742" text-anchor="middle" fill="#5ab4f0" font-size="13" font-weight="600" font-family="system-ui,sans-serif">Airflow  ·  eeg_medallion_pipeline  ·  @hourly  ·  SparkSubmitOperator</text>
+
+<!-- Bronze box -->
+<rect x="66" y="754" width="190" height="58" rx="6" fill="#0d3550" stroke="#0072ce" stroke-width="0.75"/>
+<text x="161" y="773" text-anchor="middle" fill="#5ab4f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">Bronze Ingest</text>
+<text x="161" y="789" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">bronze_ingest.py</text>
+<text x="161" y="804" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">eeg-raw-stream → Delta</text>
+
+<!-- Arrow Bronze → Silver -->
+<line x1="256" y1="783" x2="274" y2="783" stroke="#0072ce" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- Silver box -->
+<rect x="274" y="754" width="212" height="58" rx="6" fill="#0d3550" stroke="#0072ce" stroke-width="0.75"/>
+<text x="380" y="773" text-anchor="middle" fill="#5ab4f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">Silver Ingest</text>
+<text x="380" y="789" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">silver_process.py</text>
+<text x="380" y="804" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">eeg-processed-stream → Delta</text>
+
+<!-- Arrow Silver → Gold -->
+<line x1="486" y1="783" x2="504" y2="783" stroke="#0072ce" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- Gold box -->
+<rect x="504" y="754" width="192" height="58" rx="6" fill="#0d3550" stroke="#0072ce" stroke-width="0.75"/>
+<text x="600" y="773" text-anchor="middle" fill="#5ab4f0" font-size="12" font-weight="500" font-family="system-ui,sans-serif">Gold Aggregate</text>
+<text x="600" y="789" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">gold_aggregate.py</text>
+<text x="600" y="804" text-anchor="middle" fill="#2e7aaa" font-size="10" font-family="system-ui,sans-serif">groupBy · count · avg conf</text>
+
+<!-- VERTICAL ARROWS: Airflow → Delta -->
+<line x1="161" y1="825" x2="161" y2="860" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="380" y1="825" x2="380" y2="860" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="600" y1="825" x2="600" y2="860" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  ROW 7 — DELTA LAKE                                                    -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+
+<!-- Delta Lake outer container -->
+<rect x="50" y="858" width="660" height="68" rx="10" fill="#053328" stroke="#0e8060" stroke-width="1"/>
+<text x="380" y="875" text-anchor="middle" fill="#3ed6a0" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Delta Lake  ·  S3 / MinIO  ·  ACID transactions  ·  Time-travel  ·  Schema enforcement</text>
+
+<!-- Bronze Delta -->
+<rect x="66" y="880" width="190" height="36" rx="5" fill="#074a38" stroke="#0e8060" stroke-width="0.75"/>
+<text x="161" y="894" text-anchor="middle" fill="#3ed6a0" font-size="11" font-weight="500" font-family="system-ui,sans-serif">Bronze  ·  eeg_epochs</text>
+<text x="161" y="909" text-anchor="middle" fill="#1a8060" font-size="10" font-family="system-ui,sans-serif">raw JSON  ·  partition: yr/mo/day/hr</text>
+
+<!-- Silver Delta -->
+<rect x="274" y="880" width="212" height="36" rx="5" fill="#074a38" stroke="#0e8060" stroke-width="0.75"/>
+<text x="380" y="894" text-anchor="middle" fill="#3ed6a0" font-size="11" font-weight="500" font-family="system-ui,sans-serif">Silver  ·  eeg_processed</text>
+<text x="380" y="909" text-anchor="middle" fill="#1a8060" font-size="10" font-family="system-ui,sans-serif">bandpass + PSD  ·  partition: yr/mo/day/hr</text>
+
+<!-- Gold Delta -->
+<rect x="504" y="880" width="192" height="36" rx="5" fill="#074a38" stroke="#0e8060" stroke-width="0.75"/>
+<text x="600" y="894" text-anchor="middle" fill="#3ed6a0" font-size="11" font-weight="500" font-family="system-ui,sans-serif">Gold  ·  eeg_features</text>
+<text x="600" y="909" text-anchor="middle" fill="#1a8060" font-size="10" font-family="system-ui,sans-serif">hourly agg  ·  partition: yr/mo/day/subject</text>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!--  Legend                                                                 -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<rect x="50" y="932" width="660" height="0" rx="4" fill="none"/>
+
+</svg>
